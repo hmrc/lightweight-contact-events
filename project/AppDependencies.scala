@@ -3,9 +3,9 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVersion   = "10.8.0"
-  private val voServiceVersion   = "0.19.0"
-  private val hmrcMongoVersion   = "2.14.0"
+  private val bootstrapVersion   = "10.9.0"
+  private val voServiceVersion   = "0.20.0"
+  private val hmrcMongoVersion   = "2.15.0"
   private val govukNotifyVersion = "6.2.1-RELEASE"
 
   // Test dependencies
