@@ -109,6 +109,16 @@ class VODataTransferSpec extends BaseAppSpec:
       voDataTransfer.recipientEmailAddress shouldBe brEmail
     }
 
+    "return the business rates contact form subject for a new enquiry" in {
+      val contact = brContact.copy(contactReason = "new_enquiry", enquiryCategoryMsg = "Business rates")
+      when(appConfig.businessRatesEmail).thenReturn(brEmail)
+
+      val voDataTransfer = VODataTransfer(contact, appConfig)
+
+      voDataTransfer.subject               shouldBe s"CF ${contact.subEnquiryCategoryMsg} $postCode"
+      voDataTransfer.recipientEmailAddress shouldBe brEmail
+    }
+
     "return the correct subject and email address when the contact reason is equal to 'new_enquiry' and the enquiry category is equal to 'Other'" in {
       val contact = brContact.copy(contactReason = "new_enquiry", enquiryCategoryMsg = "Other")
       when(appConfig.subjectText).thenReturn(subject)

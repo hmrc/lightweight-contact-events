@@ -67,6 +67,6 @@ object VODataTransfer:
       case ("more_details", _)                                             => s"${appConfig.subjectAddInfo} $ucPostCode"
       case ("update_existing", _)                                          => s"${appConfig.subjectChase} $ucPostCode"
       case ("new_enquiry", "Council Tax")                                  => s"CF $subEnquiryCategoryMsg $ucPostCode"
-      case ("new_enquiry", "Business Rates")                               => s"CF $subEnquiryCategoryMsg $ucPostCode"
+      case ("new_enquiry", "Business rates")                               => s"CF $subEnquiryCategoryMsg $ucPostCode"
       case ("new_enquiry", "Housing Benefit and Local Housing Allowances") => s"CF - other - $ucPostCode"
       case _                                                               => s"${appConfig.subjectText}"
