@@ -16,8 +16,8 @@
 
 package uk.gov.hmrc.vo.contact.events.utils
 
-import AddressFormatters.*
 import uk.gov.hmrc.vo.contact.events.models.PropertyAddress
+import uk.gov.hmrc.vo.contact.events.utils.AddressFormatters.*
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
 
 class AddressFormattersSpec extends BaseAppSpec:

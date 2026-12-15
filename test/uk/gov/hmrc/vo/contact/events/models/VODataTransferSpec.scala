@@ -17,8 +17,8 @@
 package uk.gov.hmrc.vo.contact.events.models
 
 import uk.gov.hmrc.vo.contact.events.config.AppConfig
-import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture
+import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
 
 class VODataTransferSpec extends BaseAppSpec:

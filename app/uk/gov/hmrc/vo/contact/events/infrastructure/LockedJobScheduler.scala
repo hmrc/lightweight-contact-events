@@ -22,7 +22,7 @@ import org.apache.pekko.util.Timeout
 import play.api.Logger
 import uk.gov.hmrc.mongo.lock.LockService
 
-import scala.concurrent.duration._
+import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 import scala.language.postfixOps
 

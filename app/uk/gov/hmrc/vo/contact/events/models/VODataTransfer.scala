@@ -18,8 +18,8 @@ package uk.gov.hmrc.vo.contact.events.models
 
 import play.api.Logger
 import play.api.libs.json.{Json, OFormat}
-import ConfirmedContactDetails.toLegacyContact
 import uk.gov.hmrc.vo.contact.events.config.AppConfig
+import uk.gov.hmrc.vo.contact.events.models.ConfirmedContactDetails.toLegacyContact
 
 case class VODataTransfer(
   contact: ConfirmedContactDetailsLegacy,

@@ -17,7 +17,7 @@
 package uk.gov.hmrc.vo.contact.events.util
 
 import uk.gov.hmrc.vo.contact.events.models.ConfirmedContactDetails.toLegacyContact
-import uk.gov.hmrc.vo.contact.events.models.{ConfirmedContactDetails, Contact, PropertyAddress, QueuedDataTransfer, VODataTransfer}
+import uk.gov.hmrc.vo.contact.events.models.*
 
 object LightweightITFixture:
 

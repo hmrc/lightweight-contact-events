@@ -17,16 +17,15 @@
 package uk.gov.hmrc.vo.contact.events.controllers
 
 import play.api.libs.json.Json
-import play.api.mvc.DefaultActionBuilder
-import play.api.test.{FakeRequest, Helpers}
+import play.api.mvc.{AnyContentAsJson, ControllerComponents, DefaultActionBuilder}
 import play.api.test.Helpers.*
-
-import scala.concurrent.Future
-import play.api.mvc.{AnyContentAsJson, ControllerComponents}
+import play.api.test.{FakeRequest, Helpers}
 import uk.gov.hmrc.vo.contact.events.config.AppConfig
 import uk.gov.hmrc.vo.contact.events.models.{ConfirmedContactDetails, PropertyAddress, QueuedDataTransfer}
 import uk.gov.hmrc.vo.contact.events.repository.QueuedDataTransferRepository
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
+
+import scala.concurrent.Future
 
 class CreationControllerSpec extends BaseAppSpec:
 

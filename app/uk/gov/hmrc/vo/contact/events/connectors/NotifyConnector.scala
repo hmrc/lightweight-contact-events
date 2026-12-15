@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.vo.contact.events.connectors
 
+import jakarta.inject.{Inject, Singleton}
 import play.api.Configuration
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.vo.contact.events.models.VODataTransfer
@@ -23,7 +24,6 @@ import uk.gov.hmrc.vo.contact.events.models.event.SendContactEmailToVOA
 import uk.gov.hmrc.vo.service.connectors.{AuditService, GovNotifyConnector}
 import uk.gov.service.notify.SendEmailResponse
 
-import javax.inject.{Inject, Singleton}
 import scala.util.Try
 
 /**

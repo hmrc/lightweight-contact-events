@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.vo.contact.events
 
+import jakarta.inject.{Inject, Provider, Singleton}
 import org.apache.pekko.actor.ActorSystem
 import play.api.inject.*
 import play.api.{Configuration, Environment, Logging}
@@ -23,7 +24,6 @@ import uk.gov.hmrc.mongo.lock.MongoLockRepository
 import uk.gov.hmrc.vo.contact.events.infrastructure.{DefaultRegularSchedule, VODataTransferExporter, VODataTransferScheduler}
 
 import java.time.Clock
-import javax.inject.{Inject, Provider, Singleton}
 import scala.concurrent.ExecutionContext
 
 class SchedulerModule extends Module with Logging:

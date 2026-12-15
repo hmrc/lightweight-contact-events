@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.vo.contact.events.infrastructure
 
+import jakarta.inject.{Inject, Singleton}
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestProbe
 import play.api.inject.bind
@@ -34,11 +35,10 @@ import uk.gov.service.notify.SendEmailResponse
 
 import java.time.Clock
 import java.util.concurrent.TimeUnit
-import javax.inject.{Inject, Singleton}
 import scala.concurrent.duration.*
+import scala.concurrent.{ExecutionContext, Future, Promise}
 import scala.language.postfixOps
 import scala.util.{Failure, Success, Try}
-import scala.concurrent.{ExecutionContext, Future, Promise}
 
 class ExportToNotifySpec extends MongoDBAppSpec[QueuedDataTransfer, QueuedDataTransferRepository]:
 

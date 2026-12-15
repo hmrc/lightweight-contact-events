@@ -18,10 +18,10 @@ package uk.gov.hmrc.vo.contact.events.infrastructure
 
 import org.mongodb.scala.bson.ObjectId
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.contact.events.connectors.NotifyConnector
 import uk.gov.hmrc.vo.contact.events.models.VODataTransfer
 import uk.gov.hmrc.vo.contact.events.repository.QueuedDataTransferRepository
+import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
 import uk.gov.service.notify.SendEmailResponse
 

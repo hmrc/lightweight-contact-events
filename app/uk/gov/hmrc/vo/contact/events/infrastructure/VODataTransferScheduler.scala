@@ -16,13 +16,13 @@
 
 package uk.gov.hmrc.vo.contact.events.infrastructure
 
+import jakarta.inject.{Inject, Singleton}
 import org.apache.pekko.actor.Scheduler
 import org.apache.pekko.event.EventStream
 import play.api.Logging
-import LockedJobScheduler.timeout
 import uk.gov.hmrc.mongo.lock.{LockService, MongoLockRepository}
+import uk.gov.hmrc.vo.contact.events.infrastructure.LockedJobScheduler.timeout
 
-import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
