@@ -29,7 +29,7 @@ class SchedulerModule extends Module with Logging:
     if configuration.getOptional[String]("voaExport.enable").exists(_.toBoolean) then
       Seq(
         bind[VODataTransferScheduler].toSelf.eagerly(),
-        bind[Clock].toInstance(Clock.systemUTC()).in[Singleton]
+        bind[Clock].toInstance(Clock.systemUTC).in[Singleton]
       )
     else
       logger.warn("Export disabled, transfers won't be exported to VO")

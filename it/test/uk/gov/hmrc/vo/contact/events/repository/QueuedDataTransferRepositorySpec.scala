@@ -17,8 +17,8 @@
 package uk.gov.hmrc.vo.contact.events.repository
 
 import org.bson.types.ObjectId
-import org.mongodb.scala.{ReadPreference, SingleObservableFuture}
 import org.mongodb.scala.bson.collection.immutable.Document
+import org.mongodb.scala.{ReadPreference, SingleObservableFuture}
 import uk.gov.hmrc.vo.contact.events.models.QueuedDataTransfer
 import uk.gov.hmrc.vo.contact.events.util.LightweightITFixture.aQueuedDataTransfer
 import uk.gov.hmrc.vo.unit.test.db.MongoDBAppSpec

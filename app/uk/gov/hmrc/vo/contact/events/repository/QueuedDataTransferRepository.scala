@@ -20,9 +20,9 @@ import jakarta.inject.{Inject, Singleton}
 import org.bson.codecs.ObjectIdCodec
 import org.mongodb.scala.bson.ObjectId
 import org.mongodb.scala.bson.conversions.Bson
+import org.mongodb.scala.model.*
 import org.mongodb.scala.model.Sorts.ascending
 import org.mongodb.scala.model.Updates.set
-import org.mongodb.scala.model.*
 import org.mongodb.scala.{ReadPreference, SingleObservable}
 import play.api.Logging
 import uk.gov.hmrc.mongo.MongoComponent
