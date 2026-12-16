@@ -17,8 +17,7 @@
 package uk.gov.hmrc.vo.contact.events.infrastructure
 
 import jakarta.inject.{Inject, Singleton}
-import org.apache.pekko.actor.Scheduler
-import org.apache.pekko.event.EventStream
+import org.apache.pekko.actor.ActorSystem
 import play.api.Logging
 import uk.gov.hmrc.mongo.lock.{LockService, MongoLockRepository}
 import uk.gov.hmrc.vo.contact.events.infrastructure.LockedJobScheduler.timeout
@@ -27,13 +26,12 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class VODataTransferScheduler @Inject() (
-  scheduler: Scheduler,
-  eventStream: EventStream,
+  actorSystem: ActorSystem,
   val schedule: DefaultRegularSchedule,
   voDataTransferExporter: VODataTransferExporter,
   mongoLockRepository: MongoLockRepository
-)(using val ec: ExecutionContext
-) extends LockedJobScheduler[ExportEvent](scheduler, eventStream)
+)(using ec: ExecutionContext
+) extends LockedJobScheduler[ExportEvent](actorSystem.scheduler, actorSystem.eventStream)
   with Logging:
 
   override protected val lockService: LockService = LockService(mongoLockRepository, "VODataTransferLock", timeout.duration)
@@ -48,3 +46,5 @@ class VODataTransferScheduler @Inject() (
           logger.error("Export failed", ex)
           ExportFailed
       }
+
+  start()

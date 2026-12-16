@@ -150,8 +150,7 @@ class ExportToNotifySpec extends MongoDBAppSpec[QueuedDataTransfer, QueuedDataTr
     val mongoLockRepository: MongoLockRepository = inject[MongoLockRepository]
 
     VODataTransferScheduler(
-      actorSystem.scheduler,
-      actorSystem.eventStream,
+      actorSystem,
       ScheduleEvery1Second(),
       inject[VODataTransferExporter],
       mongoLockRepository

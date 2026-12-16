@@ -17,9 +17,8 @@
 package uk.gov.hmrc.vo.contact.events.repository
 
 import org.bson.types.ObjectId
-import org.mongodb.scala.SingleObservableFuture
+import org.mongodb.scala.{ReadPreference, SingleObservableFuture}
 import org.mongodb.scala.bson.collection.immutable.Document
-import org.mongodb.scala.ReadPreference
 import uk.gov.hmrc.vo.contact.events.models.QueuedDataTransfer
 import uk.gov.hmrc.vo.contact.events.util.LightweightITFixture.aQueuedDataTransfer
 import uk.gov.hmrc.vo.unit.test.db.MongoDBAppSpec
@@ -37,6 +36,16 @@ class QueuedDataTransferRepositorySpec extends MongoDBAppSpec[QueuedDataTransfer
       val itemFromDb = mongoRepository.findById(item._id).futureValue
 
       itemFromDb shouldBe Some(item)
+    }
+
+    "replace an existing item when inserted with the same id" in {
+      val item = aQueuedDataTransfer()
+      mongoRepository.insert(item).futureValue
+
+      val updatedItem = item.copy(firstError = Some(Instant.now.truncatedTo(ChronoUnit.MILLIS)))
+      mongoRepository.insert(updatedItem).futureValue
+
+      mongoRepository.findById(item._id).futureValue shouldBe Some(updatedItem)
     }
 
     "Update firstError time" in {
@@ -82,9 +91,26 @@ class QueuedDataTransferRepositorySpec extends MongoDBAppSpec[QueuedDataTransfer
 
     "count items in the queue" in {
       mongoRepository.collection.deleteMany(Document()).toFutureOption().futureValue
+      mongoRepository.count.futureValue shouldBe Some(0L)
       mongoRepository.insert(aQueuedDataTransfer()).futureValue
 
       mongoRepository.count.futureValue shouldBe Some(1L)
+    }
+
+    "return items in createdAt order" in {
+      mongoRepository.collection.deleteMany(Document()).toFutureOption().futureValue
+
+      val now   = Instant.now.truncatedTo(ChronoUnit.MILLIS)
+      val items = List(
+        aQueuedDataTransfer().copy(createdAt = now.plusSeconds(2)),
+        aQueuedDataTransfer().copy(createdAt = now),
+        aQueuedDataTransfer().copy(createdAt = now.plusSeconds(1))
+      )
+      items.foreach(mongoRepository.insert(_).futureValue)
+
+      val batch = mongoRepository.findBatch(3).futureValue
+
+      batch.map(_._id) shouldBe items.sortBy(_.createdAt).map(_._id)
     }
 
     "Get batch of elements" in {

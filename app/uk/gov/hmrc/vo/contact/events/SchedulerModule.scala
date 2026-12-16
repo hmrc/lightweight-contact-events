@@ -16,43 +16,21 @@
 
 package uk.gov.hmrc.vo.contact.events
 
-import jakarta.inject.{Inject, Provider, Singleton}
-import org.apache.pekko.actor.ActorSystem
+import jakarta.inject.Singleton
 import play.api.inject.*
 import play.api.{Configuration, Environment, Logging}
-import uk.gov.hmrc.mongo.lock.MongoLockRepository
-import uk.gov.hmrc.vo.contact.events.infrastructure.{DefaultRegularSchedule, VODataTransferExporter, VODataTransferScheduler}
+import uk.gov.hmrc.vo.contact.events.infrastructure.VODataTransferScheduler
 
 import java.time.Clock
-import scala.concurrent.ExecutionContext
 
 class SchedulerModule extends Module with Logging:
 
   override def bindings(environment: Environment, configuration: Configuration): Seq[Binding[?]] =
     if configuration.getOptional[String]("voaExport.enable").exists(_.toBoolean) then
       Seq(
-        bind[VODataTransferScheduler].toProvider[VODataTransferSchedulerProvider].eagerly(),
+        bind[VODataTransferScheduler].toSelf.eagerly(),
         bind[Clock].toInstance(Clock.systemUTC()).in[Singleton]
       )
     else
       logger.warn("Export disabled, transfers won't be exported to VO")
-      Seq.empty[Binding[?]]
-
-class VODataTransferSchedulerProvider @Inject() (
-  actorSystem: ActorSystem,
-  schedule: DefaultRegularSchedule,
-  voDataTransferExporter: VODataTransferExporter,
-  mongoLockRepository: MongoLockRepository
-)(using ec: ExecutionContext
-) extends Provider[VODataTransferScheduler]:
-
-  override def get(): VODataTransferScheduler =
-    val transferScheduler = VODataTransferScheduler(
-      actorSystem.scheduler,
-      actorSystem.eventStream,
-      schedule,
-      voDataTransferExporter,
-      mongoLockRepository
-    )
-    transferScheduler.start()
-    transferScheduler
+      Seq.empty
