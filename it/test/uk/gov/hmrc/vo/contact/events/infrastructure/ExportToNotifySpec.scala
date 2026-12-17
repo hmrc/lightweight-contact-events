@@ -16,14 +16,15 @@
 
 package uk.gov.hmrc.vo.contact.events.infrastructure
 
+import jakarta.inject.{Inject, Singleton}
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.testkit.TestProbe
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
-import play.api.{Application, Configuration}
+import play.api.{Application, Configuration, Logging}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.mongo.MongoComponent
-import uk.gov.hmrc.mongo.lock.MongoLockRepository
+import uk.gov.hmrc.mongo.lock.{LockService, MongoLockRepository}
 import uk.gov.hmrc.vo.contact.events.connectors.NotifyConnector
 import uk.gov.hmrc.vo.contact.events.models.{QueuedDataTransfer, VODataTransfer}
 import uk.gov.hmrc.vo.contact.events.repository.QueuedDataTransferRepository
@@ -34,8 +35,8 @@ import uk.gov.service.notify.SendEmailResponse
 
 import java.time.Clock
 import java.util.concurrent.TimeUnit
-import javax.inject.{Inject, Singleton}
-import scala.concurrent.duration.{DurationInt, FiniteDuration}
+import scala.concurrent.duration.*
+import scala.concurrent.{ExecutionContext, Future, Promise}
 import scala.language.postfixOps
 import scala.util.{Failure, Success, Try}
 
@@ -123,6 +124,25 @@ class ExportToNotifySpec extends MongoDBAppSpec[QueuedDataTransfer, QueuedDataTr
       exportEvent shouldBe ExportSuccess
       queueSize   shouldBe Some(1)
     }
+
+    "recover from a failed job and schedule the next run" in {
+      implicit val actorSystem: ActorSystem = app.actorSystem
+
+      val runInvoked  = Promise[Unit]()
+      val rescheduled = Promise[Unit]()
+
+      val scheduler = FailedJobScheduler(
+        actorSystem,
+        inject[MongoLockRepository],
+        runInvoked,
+        rescheduled
+      )
+
+      scheduler.start()
+
+      runInvoked.future.futureValue
+      rescheduled.future.futureValue
+    }
   }
 
   def createScheduler(): VODataTransferScheduler =
@@ -130,8 +150,7 @@ class ExportToNotifySpec extends MongoDBAppSpec[QueuedDataTransfer, QueuedDataTr
     val mongoLockRepository: MongoLockRepository = inject[MongoLockRepository]
 
     VODataTransferScheduler(
-      actorSystem.scheduler,
-      actorSystem.eventStream,
+      actorSystem,
       ScheduleEvery1Second(),
       inject[VODataTransferExporter],
       mongoLockRepository
@@ -139,6 +158,32 @@ class ExportToNotifySpec extends MongoDBAppSpec[QueuedDataTransfer, QueuedDataTr
 
   class ScheduleEvery1Second extends DefaultRegularSchedule:
     override def timeUntilNextRun(): FiniteDuration = FiniteDuration.apply(1, TimeUnit.SECONDS)
+
+  private class FailedJobScheduler(
+    actorSystem: ActorSystem,
+    mongoLockRepository: MongoLockRepository,
+    runInvoked: Promise[Unit],
+    rescheduled: Promise[Unit]
+  ) extends LockedJobScheduler[ExportEvent](actorSystem.scheduler, actorSystem.eventStream)
+    with Logging:
+
+    override val name: String = "FailedJobScheduler"
+
+    override val schedule: Schedule = new Schedule:
+      private var calls = 0
+
+      override def timeUntilNextRun(): FiniteDuration = synchronized {
+        calls += 1
+        if calls == 2 then rescheduled.trySuccess(())
+        if calls == 1 then 1.millis else 1.day
+      }
+
+    override protected val lockService: LockService =
+      LockService(mongoLockRepository, s"failed-${java.util.UUID.randomUUID()}", 1.hour)
+
+    override def runJob()(using ec: ExecutionContext): Future[ExportEvent] =
+      runInvoked.trySuccess(())
+      Future.failed(RuntimeException("Job failed"))
 
 @Singleton
 class TestNotifyConnector @Inject() (

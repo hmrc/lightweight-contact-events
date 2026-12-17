@@ -17,8 +17,8 @@
 package uk.gov.hmrc.vo.contact.events.models
 
 import uk.gov.hmrc.vo.contact.events.config.AppConfig
-import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture
+import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
 
 class VODataTransferSpec extends BaseAppSpec:
@@ -106,6 +106,16 @@ class VODataTransferSpec extends BaseAppSpec:
 
       val voDataTransfer = VODataTransfer(contact, appConfig)
       voDataTransfer.subject               shouldBe subject
+      voDataTransfer.recipientEmailAddress shouldBe brEmail
+    }
+
+    "return the business rates contact form subject for a new enquiry" in {
+      val contact = brContact.copy(contactReason = "new_enquiry", enquiryCategoryMsg = "Business rates")
+      when(appConfig.businessRatesEmail).thenReturn(brEmail)
+
+      val voDataTransfer = VODataTransfer(contact, appConfig)
+
+      voDataTransfer.subject               shouldBe s"CF ${contact.subEnquiryCategoryMsg} $postCode"
       voDataTransfer.recipientEmailAddress shouldBe brEmail
     }
 

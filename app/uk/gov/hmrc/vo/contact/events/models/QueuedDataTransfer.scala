@@ -32,7 +32,6 @@ case class QueuedDataTransfer(
 object QueuedDataTransfer:
 
   import uk.gov.hmrc.mongo.play.json.formats.MongoFormats.Implicits.*
-
   import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats.Implicits.*
 
   implicit val format: OFormat[QueuedDataTransfer] = Json.format

@@ -16,8 +16,9 @@
 
 package uk.gov.hmrc.vo.contact.events.repository
 
-import org.mongodb.scala.SingleObservableFuture
+import org.bson.types.ObjectId
 import org.mongodb.scala.bson.collection.immutable.Document
+import org.mongodb.scala.{ReadPreference, SingleObservableFuture}
 import uk.gov.hmrc.vo.contact.events.models.QueuedDataTransfer
 import uk.gov.hmrc.vo.contact.events.util.LightweightITFixture.aQueuedDataTransfer
 import uk.gov.hmrc.vo.unit.test.db.MongoDBAppSpec
@@ -37,6 +38,16 @@ class QueuedDataTransferRepositorySpec extends MongoDBAppSpec[QueuedDataTransfer
       itemFromDb shouldBe Some(item)
     }
 
+    "replace an existing item when inserted with the same id" in {
+      val item = aQueuedDataTransfer()
+      mongoRepository.insert(item).futureValue
+
+      val updatedItem = item.copy(firstError = Some(Instant.now.truncatedTo(ChronoUnit.MILLIS)))
+      mongoRepository.insert(updatedItem).futureValue
+
+      mongoRepository.findById(item._id).futureValue shouldBe Some(updatedItem)
+    }
+
     "Update firstError time" in {
       val item = aQueuedDataTransfer()
       mongoRepository.insert(item).futureValue
@@ -48,6 +59,58 @@ class QueuedDataTransferRepositorySpec extends MongoDBAppSpec[QueuedDataTransfer
       val itemFromDatabase = mongoRepository.findById(item._id).futureValue
 
       itemFromDatabase.get.firstError shouldBe Some(errorTime)
+    }
+
+    "fail to update firstError when the item does not exist" in {
+      val missingId = new ObjectId()
+
+      mongoRepository.updateTime(missingId, Instant.now).failed.futureValue shouldBe a[IllegalStateException]
+    }
+
+    "return none when an item cannot be found" in {
+      mongoRepository.findById(new ObjectId()).futureValue shouldBe None
+    }
+
+    "remove an item by id" in {
+      val item = aQueuedDataTransfer()
+      mongoRepository.insert(item).futureValue
+
+      mongoRepository.removeById(item._id).futureValue
+
+      mongoRepository.findById(item._id).futureValue shouldBe None
+    }
+
+    "return the requested number of items using the supplied read preference" in {
+      val items = (1 to 3).map(_ => aQueuedDataTransfer())
+      items.foreach(mongoRepository.insert(_).futureValue)
+
+      val batch = mongoRepository.findBatch(2, ReadPreference.primaryPreferred()).futureValue
+
+      batch should have size 2
+    }
+
+    "count items in the queue" in {
+      mongoRepository.collection.deleteMany(Document()).toFutureOption().futureValue
+      mongoRepository.count.futureValue shouldBe Some(0L)
+      mongoRepository.insert(aQueuedDataTransfer()).futureValue
+
+      mongoRepository.count.futureValue shouldBe Some(1L)
+    }
+
+    "return items in createdAt order" in {
+      mongoRepository.collection.deleteMany(Document()).toFutureOption().futureValue
+
+      val now   = Instant.now.truncatedTo(ChronoUnit.MILLIS)
+      val items = List(
+        aQueuedDataTransfer().copy(createdAt = now.plusSeconds(2)),
+        aQueuedDataTransfer().copy(createdAt = now),
+        aQueuedDataTransfer().copy(createdAt = now.plusSeconds(1))
+      )
+      items.foreach(mongoRepository.insert(_).futureValue)
+
+      val batch = mongoRepository.findBatch(3).futureValue
+
+      batch.map(_._id) shouldBe items.sortBy(_.createdAt).map(_._id)
     }
 
     "Get batch of elements" in {

@@ -18,10 +18,10 @@ package uk.gov.hmrc.vo.contact.events.infrastructure
 
 import org.mongodb.scala.bson.ObjectId
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.contact.events.connectors.NotifyConnector
 import uk.gov.hmrc.vo.contact.events.models.VODataTransfer
 import uk.gov.hmrc.vo.contact.events.repository.QueuedDataTransferRepository
+import uk.gov.hmrc.vo.contact.events.utils.LightweightFixture.*
 import uk.gov.hmrc.vo.unit.test.BaseAppSpec
 import uk.gov.service.notify.SendEmailResponse
 
@@ -63,6 +63,15 @@ class VODataTransferExporterSpec extends BaseAppSpec:
     )
 
   "VODataTransferExporter" should {
+    "complete an empty batch without sending any emails" in {
+      val notifyConnector        = mock[NotifyConnector]
+      val dataTransferRepository = mock[QueuedDataTransferRepository]
+      when(dataTransferRepository.findBatch()).thenReturn(Future.successful(Seq.empty))
+
+      VODataTransferExporter(notifyConnector, dataTransferRepository).exportBatch().futureValue
+
+      verifyNoInteractions(notifyConnector)
+    }
     "export data" in {
       val notifyConnector = mock[NotifyConnector]
 
@@ -106,6 +115,22 @@ class VODataTransferExporterSpec extends BaseAppSpec:
       verify(dataTransferRepository, times(0)).removeById(eqTo(transfer._id))
 
       verify(dataTransferRepository, times(1)).updateTime(eqTo(transfer._id), eqTo(clock.instant()))
+    }
+
+    "not change the first error time when a retry fails" in {
+      val notifyConnector        = mock[NotifyConnector]
+      val dataTransferRepository = mock[QueuedDataTransferRepository]
+      val firstError             = now.minusSeconds(60)
+      val transfer               = aQueuedDataTransfer().copy(firstError = Some(firstError))
+
+      when(notifyConnector.sendEmailToVO(any[VODataTransfer])(using any[HeaderCarrier]))
+        .thenReturn(Failure(RuntimeException("Send email failure")))
+      when(dataTransferRepository.findBatch()).thenReturn(Future.successful(Seq(transfer)))
+
+      VODataTransferExporter(notifyConnector, dataTransferRepository, clock).exportBatch().futureValue
+
+      verify(dataTransferRepository, times(0)).updateTime(any[ObjectId], any[Instant])
+      verify(dataTransferRepository, times(0)).removeById(any[ObjectId])
     }
 
     "remove element with permanent error" in {

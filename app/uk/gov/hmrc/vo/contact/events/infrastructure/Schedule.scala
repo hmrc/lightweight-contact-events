@@ -16,11 +16,10 @@
 
 package uk.gov.hmrc.vo.contact.events.infrastructure
 
-import javax.inject.Singleton
+import jakarta.inject.Singleton
+
 import scala.concurrent.duration.*
 import scala.language.postfixOps
-
-import scala.concurrent.duration.FiniteDuration
 
 trait Schedule:
   def timeUntilNextRun(): FiniteDuration
